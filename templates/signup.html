@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Create Account</title>
+
+<style>
+
+body{
+margin:0;
+padding:0;
+font-family:Arial, Helvetica, sans-serif;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(to right,#6a85b6,#bac8e0);
+}
+
+.container{
+width:420px;
+background:white;
+padding:40px;
+border-radius:10px;
+box-shadow:0px 10px 30px rgba(0,0,0,0.2);
+text-align:center;
+}
+
+h2{
+margin-bottom:30px;
+letter-spacing:1px;
+}
+
+input{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:5px;
+font-size:14px;
+}
+
+input:focus{
+outline:none;
+border-color:#6a85b6;
+}
+
+.checkbox{
+display:flex;
+align-items:center;
+font-size:13px;
+margin-top:10px;
+}
+
+.checkbox input{
+width:auto;
+margin-right:8px;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:20px;
+border:none;
+border-radius:5px;
+font-size:16px;
+color:white;
+background:linear-gradient(to right,#6a85b6,#7fd3c7);
+cursor:pointer;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+.login-link{
+margin-top:20px;
+font-size:14px;
+}
+
+.login-link a{
+color:#4a6cf7;
+text-decoration:none;
+font-weight:bold;
+}
+
+.login-link a:hover{
+text-decoration:underline;
+}
+
+.note{
+font-size:12px;
+color:#666;
+text-align:left;
+margin-top:-5px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>CREATE ACCOUNT</h2>
+
+<form action="/signup" method="POST">
+
+<input type="text" name="name" placeholder="Your Name" required>
+
+<input type="text" name="username" placeholder="Username" required>
+
+<input type="email" name="email" placeholder="Your Email (example@gmail.com)" 
+pattern="[a-zA-Z0-9._%+-]+@gmail\.com$"
+title="Please enter a valid Gmail address (example@gmail.com)" required>
+
+<p class="note">Email must end with <b>@gmail.com</b></p>
+
+<input type="password" name="password" placeholder="Password" required>
+
+<input type="password" name="confirm_password" placeholder="Repeat your password" required>
+
+<div class="checkbox">
+<input type="checkbox" required>
+<label>I agree all statements in Terms of service</label>
+</div>
+
+<button type="submit">SIGN UP</button>
+
+</form>
+
+<div class="login-link">
+Already have an account? <a href="/">Login</a>
+</div>
+
+</div>
+
+</body>
+</html>

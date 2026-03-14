@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Model Summary</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial, Helvetica, sans-serif;
+background:linear-gradient(to right,#6a85b6,#7fd3c7);
+}
+
+/* TOP BAR */
+
+.top-bar{
+padding:15px;
+}
+
+.back-btn{
+padding:10px 18px;
+background:white;
+color:#333;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+/* MAIN CONTAINER */
+
+.main-container{
+display:flex;
+width:1100px;
+margin:10px auto 40px auto;
+background:white;
+border-radius:10px;
+box-shadow:0px 10px 25px rgba(0,0,0,0.2);
+overflow:hidden;
+}
+
+/* LEFT PANEL */
+
+.sidebar{
+width:250px;
+background:#eef1ff;
+padding:25px;
+display:flex;
+flex-direction:column;
+}
+
+.sidebar h2{
+text-align:center;
+margin-bottom:20px;
+}
+
+.sidebar button{
+padding:12px;
+margin-bottom:12px;
+border:none;
+border-radius:6px;
+background:#6a85b6;
+color:white;
+font-size:15px;
+cursor:pointer;
+}
+
+.sidebar button:hover{
+background:#4f6aa0;
+}
+
+/* RIGHT CONTENT */
+
+.content{
+flex:1;
+padding:30px;
+text-align:center;
+}
+
+img{
+width:480px;
+margin-top:15px;
+border-radius:8px;
+box-shadow:0px 4px 12px rgba(0,0,0,0.2);
+}
+
+.metrics{
+font-size:18px;
+line-height:35px;
+margin-top:20px;
+}
+
+.sub-buttons{
+margin-top:10px;
+}
+
+.sub-buttons button{
+margin:5px;
+padding:10px 15px;
+background:#7fd3c7;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+/* WELCOME PANEL */
+
+#welcome{
+text-align:left;
+line-height:28px;
+}
+
+</style>
+
+<script>
+
+function showSection(section){
+
+document.getElementById("welcome").style.display="none";
+
+document.getElementById("confusion").style.display="none";
+document.getElementById("training").style.display="none";
+document.getElementById("metrics").style.display="none";
+
+document.getElementById(section).style.display="block";
+
+}
+
+function showConfusion(type){
+
+document.getElementById("binary").style.display="none";
+document.getElementById("multi").style.display="none";
+
+document.getElementById(type).style.display="block";
+
+}
+
+function showTraining(type){
+
+document.getElementById("loss").style.display="none";
+document.getElementById("accuracy").style.display="none";
+
+document.getElementById(type).style.display="block";
+
+}
+
+</script>
+
+</head>
+
+<body>
+
+<div class="top-bar">
+
+<a href="/dashboard">
+<button class="back-btn">Back</button>
+</a>
+
+</div>
+
+<div class="main-container">
+
+<!-- LEFT MENU -->
+
+<div class="sidebar">
+
+<h2>Summary</h2>
+
+<button onclick="showSection('confusion')">Confusion Matrix</button>
+
+<button onclick="showSection('training')">Training Graphs</button>
+
+<button onclick="showSection('metrics')">Classification Metrics</button>
+
+</div>
+
+
+<!-- RIGHT DISPLAY -->
+
+<div class="content">
+
+<!-- WELCOME PANEL -->
+
+<div id="welcome">
+
+<h2>Model Performance Summary</h2>
+
+<p>
+This dashboard presents the evaluation results of the trained
+Breast Cancer Detection Model.
+</p>
+
+<ul>
+
+<li><b>Confusion Matrix</b> – Displays the prediction performance of the model for both binary and multiclass classification.</li>
+
+<li><b>Training Graphs</b> – Shows the training and validation accuracy and loss across epochs during model training.</li>
+
+<li><b>Classification Metrics</b> – Provides important evaluation metrics such as Accuracy, Precision, Recall, and F1-Score.</li>
+
+</ul>
+
+<p>
+Please select an option from the left panel to view the detailed results.
+</p>
+
+</div>
+
+
+<!-- CONFUSION MATRIX -->
+
+<div id="confusion" style="display:none;">
+
+<h3>Confusion Matrix</h3>
+
+<div class="sub-buttons">
+
+<button onclick="showConfusion('binary')">Binary</button>
+
+<button onclick="showConfusion('multi')">Multiclass</button>
+
+</div>
+
+<div id="binary" style="display:none;">
+<img src="/static/image/conf_b.webp">
+</div>
+
+<div id="multi" style="display:none;">
+<img src="/static/image/conf_m.webp">
+</div>
+
+</div>
+
+
+<!-- TRAINING GRAPHS -->
+
+<div id="training" style="display:none;">
+
+<h3>Training Graphs</h3>
+
+<div class="sub-buttons">
+
+<button onclick="showTraining('loss')">Binary Graph</button>
+
+<button onclick="showTraining('accuracy')">Multiclass Graph</button>
+
+</div>
+
+<div id="loss" style="display:none;">
+<img src="/static/image/binary.webp">
+</div>
+
+<div id="accuracy" style="display:none;">
+<img src="/static/image/multiclass.webp">
+</div>
+
+</div>
+
+
+<!-- CLASSIFICATION METRICS -->
+
+<div id="metrics" style="display:none;">
+
+<h3>Classification Metrics</h3>
+
+<div class="metrics">
+
+<p><b>Accuracy :</b> 95.43%</p>
+<p><b>Precision :</b> 94.61%</p>
+<p><b>Recall :</b> 93.98%</p>
+<p><b>F1 Score :</b> 94.27%</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+
+</html>

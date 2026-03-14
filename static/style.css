@@ -1,0 +1,110 @@
+body{
+    font-family: Arial;
+    background:#f4f7fb;
+    margin:0;
+}
+
+.container{
+    width:900px;
+    margin:auto;
+    text-align:center;
+    padding-top:40px;
+}
+
+h1{
+    color:#2c3e50;
+}
+
+.logout{
+    float:right;
+    margin-top:-40px;
+    text-decoration:none;
+    color:red;
+}
+
+.upload-box{
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0px 0px 10px rgba(0,0,0,0.1);
+    margin-top:30px;
+}
+
+input[type=file]{
+    padding:10px;
+}
+
+.buttons{
+    margin-top:20px;
+}
+
+button{
+    padding:10px 25px;
+    border:none;
+    border-radius:5px;
+    background:#3498db;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#2980b9;
+}
+
+.clear{
+    background:#e74c3c;
+}
+
+.clear:hover{
+    background:#c0392b;
+}
+
+.result-container{
+    display:flex;
+    justify-content:space-between;
+    margin-top:40px;
+}
+
+.image-box, .prediction-box{
+    width:45%;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0px 0px 10px rgba(0,0,0,0.1);
+}
+
+.image-box img{
+    width:100%;
+    border-radius:10px;
+}
+
+.result{
+    font-size:18px;
+    margin-top:20px;
+}
+body{
+
+font-family: Arial;
+text-align:center;
+background:#f4f6f9;
+
+}
+
+.container{
+
+display:flex;
+justify-content:center;
+gap:40px;
+margin-top:30px;
+
+}
+
+.col{
+
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0px 0px 10px rgba(0,0,0,0.2);
+
+}

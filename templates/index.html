@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Breast Cancer Detection</title>
+
+<style>
+
+body{
+font-family: Arial;
+margin:0;
+height:100vh;
+background: linear-gradient(to right,#6a85b6,#7fd3c7);
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+color:#333;
+}
+
+/* HEADER */
+
+.header{
+width:100%;
+display:flex;
+justify-content:center;
+align-items:center;
+position:relative;
+color:white;
+margin-bottom:10px;
+}
+
+.header h1{
+margin:0;
+}
+
+/* BACK BUTTON */
+
+.back{
+position:absolute;
+left:40px;
+top:0;
+background:white;
+color:#333;
+padding:8px 18px;
+border-radius:6px;
+text-decoration:none;
+font-weight:bold;
+}
+
+/* LOGOUT BUTTON */
+
+.logout{
+position:absolute;
+right:40px;
+top:0;
+background:white;
+color:#333;
+padding:8px 18px;
+border-radius:6px;
+text-decoration:none;
+font-weight:bold;
+}
+
+/* MAIN BOX */
+
+.main-box{
+background:white;
+width:900px;
+padding:30px;
+border-radius:10px;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+text-align:center;
+}
+
+/* UPLOAD BOX */
+
+.upload-box{
+border:2px dashed #6a85b6;
+padding:25px;
+border-radius:10px;
+cursor:pointer;
+display:flex;
+justify-content:center;
+align-items:center;
+gap:20px;
+}
+
+.upload-box:hover{
+background:#f5f7ff;
+}
+
+.upload-icon{
+font-size:40px;
+}
+
+/* FILE NAME */
+
+#fileName{
+margin-top:10px;
+color:#555;
+}
+
+/* BUTTONS */
+
+.btn{
+padding:12px 25px;
+border:none;
+border-radius:6px;
+font-size:16px;
+cursor:pointer;
+margin:10px;
+}
+
+.predict{
+background:#6a85b6;
+color:white;
+}
+
+.clear{
+background:#ccc;
+}
+
+/* RESULT AREA */
+
+.result-container{
+display:flex;
+margin-top:30px;
+gap:40px;
+justify-content:center;
+}
+
+.result-box{
+background:#f5f7ff;
+padding:20px;
+border-radius:10px;
+width:320px;
+}
+
+.result-box img{
+max-width:100%;
+border-radius:6px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<a href="/dashboard" class="back">Back</a>
+
+<h1>Breast Cancer Detection System</h1>
+
+<a href="/logout" class="logout">Logout</a>
+
+</div>
+
+<div class="main-box">
+
+<form id="uploadForm" action="/predict" method="POST" enctype="multipart/form-data">
+
+<label class="upload-box">
+
+<span class="upload-icon">📤</span>
+
+<div>
+<h3>Drag & Drop Image</h3>
+<p>or Click to Upload</p>
+</div>
+
+<input id="fileInput" type="file" name="image" hidden required>
+
+</label>
+
+<p id="fileName"></p>
+
+<button type="submit" class="btn predict">Predict</button>
+
+<button type="button" class="btn clear" onclick="clearForm()">Clear</button>
+
+</form>
+
+{% if image %}
+
+<div id="resultSection" class="result-container">
+
+<div class="result-box">
+
+<h3>Uploaded Image</h3>
+
+<img src="{{ image }}">
+
+</div>
+
+<div class="result-box">
+
+<h3>Prediction Result</h3>
+
+<p><b>Binary Result :</b> {{ binary }}</p>
+
+<p><b>Cancer Type :</b> {{ cancer }}</p>
+
+<p><b>Probability :</b> {{ prob }} %</p>
+
+</div>
+
+</div>
+
+{% endif %}
+
+</div>
+
+<script>
+
+document.getElementById("fileInput").addEventListener("change", function(){
+
+document.getElementById("fileName").innerText = this.files[0].name
+
+})
+
+function clearForm(){
+
+document.getElementById("uploadForm").reset()
+document.getElementById("fileName").innerText=""
+
+let result=document.getElementById("resultSection")
+if(result){
+result.remove()
+}
+
+}
+
+</script>
+
+</body>
+</html>

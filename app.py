@@ -1,13 +1,11 @@
 import os
 import re
 import sqlite3
-import torch
-import torch.nn.functional as F
 
 from flask import Flask, render_template, request, redirect, session
-from torchvision import transforms, models
-from PIL import Image
 from werkzeug.utils import secure_filename
+
+from predict import predict_image   # ✅ import your function
 
 app = Flask(__name__)
 app.secret_key = "breast_cancer_ai"
@@ -15,17 +13,13 @@ app.secret_key = "breast_cancer_ai"
 UPLOAD_FOLDER = "static/uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-device = torch.device("cpu")
-
-# -----------------------
-# DATABASE
-# -----------------------
+# ---------------- DATABASE ----------------
 
 def create_db():
 
     os.makedirs("database", exist_ok=True)
 
-    conn = sqlite3.connect("database/users.db", timeout=10)
+    conn = sqlite3.connect("database/users.db")
     c = conn.cursor()
 
     c.execute("""
@@ -42,99 +36,58 @@ def create_db():
 
 create_db()
 
-# -----------------------
-# MODELS
-# -----------------------
+# ---------------- LOGIN ----------------
 
-binary_classes = ["Benign","Malignant"]
-
-multiclass_classes = [
-"Adenosis",
-"Ductal Carcinoma",
-"Fibroadenoma",
-"Lobular Carcinoma",
-"Mucinous Carcinoma",
-"Papillary Carcinoma",
-"Phyllodes Tumor",
-"Tubular Adenoma"
-]
-
-binary_model = models.resnet18(weights=None)
-binary_model.fc = torch.nn.Linear(binary_model.fc.in_features,2)
-binary_model.load_state_dict(torch.load("models/binary_model.pth",map_location=device))
-binary_model.eval()
-
-multiclass_model = models.resnet18(weights=None)
-multiclass_model.fc = torch.nn.Linear(multiclass_model.fc.in_features,8)
-multiclass_model.load_state_dict(torch.load("models/multiclass_model.pth",map_location=device))
-multiclass_model.eval()
-
-# -----------------------
-# IMAGE TRANSFORM
-# -----------------------
-
-transform = transforms.Compose([
-transforms.Resize((224,224)),
-transforms.ToTensor()
-])
-
-# -----------------------
-# LOGIN
-# -----------------------
-
-@app.route("/",methods=["GET","POST"])
+@app.route("/", methods=["GET", "POST"])
 def login():
 
-    if request.method=="POST":
+    if request.method == "POST":
 
-        username=request.form["username"]
-        password=request.form["password"]
+        username = request.form["username"]
+        password = request.form["password"]
 
-        conn=sqlite3.connect("database/users.db",timeout=10)
-        c=conn.cursor()
+        conn = sqlite3.connect("database/users.db")
+        c = conn.cursor()
 
         c.execute(
-        "SELECT * FROM users WHERE username=? AND password=?",
-        (username,password)
+            "SELECT * FROM users WHERE username=? AND password=?",
+            (username, password)
         )
 
-        user=c.fetchone()
+        user = c.fetchone()
         conn.close()
 
         if user:
-            session["user"]=username
+            session["user"] = username
             return redirect("/dashboard")
-
         else:
-            return render_template("login.html",error="Invalid username or password")
+            return render_template("login.html", error="Invalid username or password")
 
     return render_template("login.html")
 
 
-# -----------------------
-# SIGNUP
-# -----------------------
+# ---------------- SIGNUP ----------------
 
-@app.route("/signup",methods=["GET","POST"])
+@app.route("/signup", methods=["GET", "POST"])
 def signup():
 
-    if request.method=="POST":
+    if request.method == "POST":
 
-        username=request.form["username"]
-        email=request.form["email"]
-        password=request.form["password"]
+        username = request.form["username"]
+        email = request.form["email"]
+        password = request.form["password"]
 
-        pattern=r'^[a-zA-Z0-9._%+-]+@gmail\.com$'
+        pattern = r'^[a-zA-Z0-9._%+-]+@gmail\.com$'
 
-        if not re.match(pattern,email):
-            return "Invalid Email Address (Use Gmail)"
+        if not re.match(pattern, email):
+            return "Invalid Email (Use Gmail)"
 
-        conn=sqlite3.connect("database/users.db",timeout=10)
-        c=conn.cursor()
+        conn = sqlite3.connect("database/users.db")
+        c = conn.cursor()
 
         c.execute(
-        "INSERT INTO users(username,email,password) VALUES (?,?,?)",
-        (username,email,password)
+            "INSERT INTO users(username,email,password) VALUES (?,?,?)",
+            (username, email, password)
         )
 
         conn.commit()
@@ -145,9 +98,7 @@ def signup():
     return render_template("signup.html")
 
 
-# -----------------------
-# DASHBOARD
-# -----------------------
+# ---------------- DASHBOARD ----------------
 
 @app.route("/dashboard")
 def dashboard():
@@ -158,9 +109,7 @@ def dashboard():
     return render_template("dashboard.html")
 
 
-# -----------------------
-# DETECTION PAGE
-# -----------------------
+# ---------------- HOME ----------------
 
 @app.route("/home")
 def home():
@@ -171,9 +120,7 @@ def home():
     return render_template("index.html")
 
 
-# -----------------------
-# SUMMARY PAGE
-# -----------------------
+# ---------------- SUMMARY ----------------
 
 @app.route("/summary")
 def summary():
@@ -184,52 +131,40 @@ def summary():
     return render_template("summary.html")
 
 
-# -----------------------
-# PREDICTION
-# -----------------------
+# ---------------- PREDICT ----------------
 
-@app.route("/predict",methods=["POST"])
+@app.route("/predict", methods=["POST"])
 def predict():
 
     if "user" not in session:
         return redirect("/")
 
-    file=request.files["image"]
+    file = request.files["image"]
 
-    filename=secure_filename(file.filename)
-    filepath=os.path.join(UPLOAD_FOLDER,filename)
+    if file.filename == "":
+        return redirect("/home")
+
+    filename = secure_filename(file.filename)
+    filepath = os.path.join(UPLOAD_FOLDER, filename)
 
     file.save(filepath)
 
-    img=Image.open(filepath).convert("RGB")
-    img=transform(img).unsqueeze(0)
+    # 🔥 CALL MODEL
+    binary, cancer, prob, g1, g2, g3 = predict_image(filepath)
 
-    with torch.no_grad():
-
-        output1=binary_model(img)
-        prob1=F.softmax(output1,dim=1)
-        conf1,pred1=torch.max(prob1,1)
-
-        binary_result=binary_classes[pred1.item()]
-
-        output2=multiclass_model(img)
-        prob2=F.softmax(output2,dim=1)
-        conf2,pred2=torch.max(prob2,1)
-
-        cancer_type=multiclass_classes[pred2.item()]
-        probability=round(conf2.item()*100,2)
-
-    session["image"]=filepath
-    session["binary"]=binary_result
-    session["cancer"]=cancer_type
-    session["prob"]=probability
+    # Save in session
+    session["image"] = filepath
+    session["binary"] = binary
+    session["cancer"] = cancer
+    session["prob"] = prob
+    session["g1"] = g1
+    session["g2"] = g2
+    session["g3"] = g3
 
     return redirect("/result")
 
 
-# -----------------------
-# RESULT
-# -----------------------
+# ---------------- RESULT ----------------
 
 @app.route("/result")
 def result():
@@ -237,32 +172,35 @@ def result():
     if "image" not in session:
         return redirect("/home")
 
-    image=session.pop("image")
-    binary=session.pop("binary")
-    cancer=session.pop("cancer")
-    prob=session.pop("prob")
+    image = session.pop("image")
+    binary = session.pop("binary")
+    cancer = session.pop("cancer")
+    prob = session.pop("prob")
+    g1 = session.pop("g1")
+    g2 = session.pop("g2")
+    g3 = session.pop("g3")
 
     return render_template(
-    "index.html",
-    image=image,
-    binary=binary,
-    cancer=cancer,
-    prob=prob
+        "index.html",
+        image=image,
+        binary=binary,
+        cancer=cancer,
+        prob=prob,
+        gradcam1=g1,
+        gradcam2=g2,
+        gradcam3=g3
     )
 
 
-# -----------------------
-# LOGOUT
-# -----------------------
+# ---------------- LOGOUT ----------------
 
 @app.route("/logout")
 def logout():
-
     session.clear()
     return redirect("/")
 
 
-# -----------------------
+# ---------------- RUN ----------------
 
-if __name__=="__main__":
+if __name__ == "__main__":
     app.run(debug=True)

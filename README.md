@@ -66,13 +66,9 @@ Mucinous Carcinoma, Papillary Carcinoma, Phyllodes Tumor, Tubular Adenoma
 Model Training
 
 Binary Model:
-
-Architecture: ResNet18
 Epochs: 20
 
 Multiclass Model:
-
-Architecture: ResNet18
 Epochs: 25
 
 Training Parameters:
